@@ -48,20 +48,36 @@ function wrap(ctx, items, size, maxW) {
     line = [];
     width = 0;
   };
-  for (const it of items) {
+  const measure = (it) => {
     ctx.font = fontOf(size, it.bold);
-    const w = ctx.measureText(it.w).width;
-    const space = /^\s+$/.test(it.w);
-    if (space) {
+    return ctx.measureText(it.w).width;
+  };
+  // Un « mot » regroupe les morceaux collés (ex. « **nationale** » + « . ») : on ne coupe jamais entre eux.
+  const words = [];
+  let cur = [];
+  for (const it of items) {
+    if (/^\s+$/.test(it.w)) {
+      if (cur.length) words.push(cur);
+      cur = [];
+      words.push([it]);
+    } else cur.push(it);
+  }
+  if (cur.length) words.push(cur);
+
+  for (const word of words) {
+    if (/^\s+$/.test(word[0].w)) {
       if (line.length) {
-        line.push({ ...it, w: ' ', width: ctx.measureText(' ').width });
-        width += ctx.measureText(' ').width;
+        const w = measure({ ...word[0], w: ' ' });
+        line.push({ ...word[0], w: ' ', width: w });
+        width += w;
       }
       continue;
     }
-    if (width + w > maxW && line.length) flush();
-    line.push({ ...it, width: w });
-    width += w;
+    const sized = word.map((it) => ({ ...it, width: measure(it) }));
+    const total = sized.reduce((s, it) => s + it.width, 0);
+    if (width + total > maxW && line.length) flush();
+    for (const it of sized) line.push(it);
+    width += total;
   }
   flush();
   return lines;

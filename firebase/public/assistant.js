@@ -144,6 +144,11 @@ $('aiUse').onclick = () => {
 };
 
 // ---------- relecture ----------
+function autosize(t) {
+  t.style.height = 'auto';
+  t.style.height = `${t.scrollHeight + 2}px`;
+}
+$('aCards').addEventListener('input', (e) => { if (e.target.tagName === 'TEXTAREA') autosize(e.target); });
 let current = null; // { inp }
 function showResult(r, inp) {
   if (!r.fiche && !r.cartes.length) throw new Error("L'IA n'a rien renvoyé d'utilisable. Réessaie.");
@@ -171,6 +176,7 @@ function showResult(r, inp) {
   $('aiForm').hidden = true;
   $('aiResult').hidden = false;
   $('aiBack').hidden = false;
+  requestAnimationFrame(() => document.querySelectorAll('#aCards textarea').forEach(autosize));
 }
 
 $('aiSaveFiche').onclick = async () => {
