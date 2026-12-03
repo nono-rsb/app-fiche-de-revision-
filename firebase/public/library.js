@@ -224,32 +224,11 @@ $('addForm').onsubmit = async (e) => {
   if (!classe || !matiere || !cours) return ($('addError').textContent = 'Classe, matière et cours sont obligatoires');
   $('addSubmit').disabled = true;
   $('addSubmit').textContent = 'Préparation…';
-  const uid = state.user.uid;
-  const docRef = doc(collection(db, 'fiches'));
   try {
     // La vérification du réseau et la réduction des photos se font en même temps.
     const [prep] = await Promise.all([prepareFiles(picked.map((p) => p.file)), requireOnline()]);
-    const fiche = {
-      ownerId: uid,
-      title: clean($('title').value, 150) || cours,
-      classe, matiere, cours,
-      originalName: clean(prep.name, 200) || 'fiche',
-      mime: prep.mime,
-      size: prep.bytes.length,
-      chunks: Math.max(1, Math.ceil(prep.bytes.length / CHUNK_SIZE)),
-      shared: false,
-      favorite: false,
-      folders: [],
-      createdAt: Date.now(),
-    };
-    if (prep.thumb) fiche.thumb = prep.thumb;
-    // La fiche apparaît tout de suite ; l'envoi continue en arrière-plan.
-    const local = { id: docRef.id, ...fiche, pending: true };
-    state.fiches.unshift(local);
-    refreshFilters();
-    renderLibrary();
+    addPreparedFiche(prep, { title: clean($('title').value, 150) || cours, classe, matiere, cours });
     addDialog.close();
-    sendFiche(docRef, fiche, prep.bytes, local);
   } catch (err) {
     $('addError').textContent = errMsg(err);
   } finally {
@@ -257,6 +236,31 @@ $('addForm').onsubmit = async (e) => {
     $('addSubmit').textContent = 'Enregistrer';
   }
 };
+
+// Ajoute une fiche déjà préparée { bytes, mime, thumb, name } : elle apparaît tout de suite, l'envoi continue en arrière-plan.
+export function addPreparedFiche(prep, { title, classe, matiere, cours }) {
+  const docRef = doc(collection(db, 'fiches'));
+  const fiche = {
+    ownerId: state.user.uid,
+    title: clean(title, 150) || cours,
+    classe, matiere, cours,
+    originalName: clean(prep.name, 200) || 'fiche',
+    mime: prep.mime,
+    size: prep.bytes.length,
+    chunks: Math.max(1, Math.ceil(prep.bytes.length / CHUNK_SIZE)),
+    shared: false,
+    favorite: false,
+    folders: [],
+    createdAt: Date.now(),
+  };
+  if (prep.thumb) fiche.thumb = prep.thumb;
+  const local = { id: docRef.id, ...fiche, pending: true };
+  state.fiches.unshift(local);
+  refreshFilters();
+  renderLibrary();
+  sendFiche(docRef, fiche, prep.bytes, local);
+  return local;
+}
 
 async function sendFiche(docRef, fiche, bytes, local) {
   let created = false;

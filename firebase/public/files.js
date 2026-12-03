@@ -108,3 +108,12 @@ export async function deleteFile(id, chunks) {
   for (let n = 0; n < chunks; n++) batch.delete(doc(db, 'fiches', id, 'chunks', String(n)));
   await batch.commit();
 }
+
+// Photo réduite en base64 (JPEG) pour l'envoyer à une IA.
+export async function photoForAI(file, maxSide = 1280, quality = 0.7) {
+  const bitmap = await decode(file);
+  const j = await toJpeg(bitmap, maxSide, quality);
+  let s = '';
+  for (let i = 0; i < j.bytes.length; i += 8192) s += String.fromCharCode(...j.bytes.subarray(i, i + 8192));
+  return btoa(s);
+}

@@ -9,12 +9,13 @@ import { $, clean, toast, errMsg, requireOnline } from './util.js';
 import { state } from './state.js';
 import { loadFiches, loadFolders } from './library.js';
 import { loadCards } from './review.js';
+import './assistant.js'; // « Créer avec l'IA »
 
 state.mode = 'register';
 let registering = false;
 
 // Numéro de version affiché en bas de l'écran : permet de savoir quelle version l'appareil a vraiment chargée.
-const APP_VERSION = '2026-11-20.1 · mentions légales';
+const APP_VERSION = '2026-12-03.1 · IA';
 $('version').textContent = `Version ${APP_VERSION}`;
 
 // ---------- compte ----------

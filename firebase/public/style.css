@@ -375,3 +375,30 @@ dialog .dlg-btns {
 .badge.pend { background: linear-gradient(135deg, var(--accent), var(--accent-2)); box-shadow: 0 2px 8px color-mix(in srgb, var(--accent) 45%, transparent); animation: pulse 1.2s ease-in-out infinite; }
 @keyframes pulse { 50% { opacity: .55; } }
 @media (prefers-reduced-motion: reduce) { .badge.pend { animation: none; } }
+
+/* assistant IA */
+.bar-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+.small-note { font-size: .85rem; margin: 4px 4px 0; }
+.drop.mini { padding: 12px; margin-top: 12px; }
+.drop.mini strong { font-size: .95rem; margin: 0; }
+.wants { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin: 14px 4px 0; }
+.wants select { width: auto; padding: 6px 28px 6px 12px; border-radius: 999px; }
+.chk { display: inline-flex; gap: 8px; align-items: center; margin: 0; font-weight: 500; font-size: .9rem; color: var(--text); }
+.chk input { width: 20px; height: 20px; padding: 0; flex: none; accent-color: var(--accent); }
+#aiDialog, #aiConnDialog { width: min(560px, calc(100vw - 20px)); }
+#aiDialog .seg { margin-top: 16px; }
+#aiDialog h4.sect { margin: 16px 4px 6px; }
+.aiCard { display: grid; grid-template-columns: auto 1fr; gap: 6px 10px; align-items: start; padding: 10px 12px; margin: 8px 0; border-radius: 18px; background: var(--field); border: 1px solid var(--edge-soft); }
+.aiCard input[type=checkbox] { width: 20px; height: 20px; margin-top: 8px; accent-color: var(--accent); padding: 0; }
+.aiCard .fields { display: grid; gap: 6px; }
+.aiCard textarea { min-height: 0; padding: 8px 12px; border-radius: 12px; font-size: .92rem; resize: vertical; }
+.adv { margin-top: 10px; }
+.adv summary { cursor: pointer; color: var(--muted); font-size: .85rem; padding: 4px; }
+.inline-btns { display: inline-flex; gap: 8px; }
+#aFiche { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: .85rem; }
+
+/* seuls les boutons du bas de la fenêtre IA restent collés en bas ; les autres suivent le contenu */
+#aiDialog #paneDirect .dlg-btns, #aiDialog #panePaste .dlg-btns, #aiConnDialog .dlg-btns {
+  position: static; margin: 12px 0 0; padding: 0; background: none; border-radius: 0;
+}
+dialog .dlg-btns { background: linear-gradient(to top, rgb(var(--glass) / 1) 70%, transparent); }

@@ -57,7 +57,10 @@
       <section id="libraryView">
         <div class="bar">
           <h2>Mes fiches</h2>
-          <button class="primary" id="addBtn">＋ Ajouter une fiche</button>
+          <div class="bar-btns">
+            <button class="primary" id="addBtn">＋ Ajouter une fiche</button>
+            <button id="aiBtn">✨ Avec l'IA</button>
+          </div>
         </div>
         <div class="filters">
           <input id="q" type="search" placeholder="Rechercher…" aria-label="Rechercher">
@@ -72,7 +75,10 @@
       <section id="reviewView" hidden>
         <div class="bar">
           <h2>Réviser</h2>
-          <button class="primary" id="newCardBtn">＋ Nouvelle carte</button>
+          <div class="bar-btns">
+            <button class="primary" id="newCardBtn">＋ Nouvelle carte</button>
+            <button id="aiBtn2">✨ Cartes avec l'IA</button>
+          </div>
         </div>
         <div class="card dash">
           <div class="due"><span class="bignum" id="rDue">0</span><span id="rDueLabel">carte à réviser aujourd’hui</span></div>
@@ -238,6 +244,9 @@
       <button id="accClose">Fermer</button>
     </div>
     <hr>
+    <p class="accinfo"><strong>Connexion IA</strong><br><span class="muted" id="accAI"></span></p>
+    <button id="aiConnBtn">Connexion IA…</button>
+    <hr>
     <p class="muted">Supprimer ton compte efface aussi toutes tes fiches, tes cartes et tes liens de partage. C'est définitif.</p>
     <button class="danger" id="delStart">Supprimer mon compte…</button>
     <div id="delBox" hidden>
@@ -246,6 +255,106 @@
       <button class="danger full" id="delConfirm">Supprimer définitivement</button>
     </div>
     <div class="error" id="accError" role="alert"></div>
+  </dialog>
+
+
+  <!-- Créer une fiche et des cartes avec une IA -->
+  <dialog id="aiDialog">
+    <h3>✨ Créer avec l'IA</h3>
+    <div id="aiForm">
+      <p class="muted small-note">Donne ton cours à une IA : elle prépare une fiche et des cartes, que tu relis avant de les enregistrer.</p>
+      <div class="row2">
+        <div>
+          <label for="aClasse">Classe</label>
+          <input id="aClasse" list="dlClasse" placeholder="ex : 3e" maxlength="100">
+        </div>
+        <div>
+          <label for="aMatiere">Matière</label>
+          <input id="aMatiere" list="dlMatiere" placeholder="ex : Maths" maxlength="100">
+        </div>
+      </div>
+      <label for="aCours">Cours</label>
+      <input id="aCours" list="dlCours" placeholder="ex : Pythagore" maxlength="100">
+      <label for="aText">Ton cours <small>(colle le texte, et/ou ajoute des photos)</small></label>
+      <textarea id="aText" rows="5" maxlength="20000" placeholder="Colle ici le texte de ton cours…"></textarea>
+      <label class="drop mini" id="aDrop"><strong id="aDropTitle">📷 Ajouter des photos du cours</strong><input type="file" id="aPhotos" accept="image/*" multiple></label>
+      <div id="aPhotoList" class="pageList"></div>
+      <div class="wants">
+        <label class="chk"><input type="checkbox" id="aWantFiche" checked> Une fiche de révision</label>
+        <label class="chk"><input type="checkbox" id="aWantCards" checked> Des cartes</label>
+        <select id="aNCards" aria-label="Nombre de cartes"><option value="5">5</option><option value="10" selected>10</option><option value="15">15</option><option value="20">20</option></select>
+      </div>
+      <div class="seg" id="aiTabs" role="group" aria-label="Mode">
+        <button type="button" data-pane="direct" class="on">Ma connexion IA</button>
+        <button type="button" data-pane="paste">Copier / coller</button>
+      </div>
+      <div id="paneDirect">
+        <p class="muted small-note" id="aiStatus"></p>
+        <div class="dlg-btns spread">
+          <button type="button" id="aiConnOpen">Connexion IA…</button>
+          <button type="button" class="primary" id="aiGo">✨ Générer</button>
+        </div>
+      </div>
+      <div id="panePaste" hidden>
+        <p class="muted small-note">Sans clé : copie le prompt, colle-le dans ton IA préférée (ChatGPT, Claude, Gemini…), puis colle sa réponse ici.</p>
+        <button type="button" class="full" id="aiCopy">1. Copier le prompt</button>
+        <textarea id="aPrompt" rows="3" readonly hidden aria-label="Prompt à copier"></textarea>
+        <label for="aPasted">2. Réponse de l'IA</label>
+        <textarea id="aPasted" rows="4" placeholder="Colle ici la réponse de l'IA…"></textarea>
+        <div class="dlg-btns"><button type="button" class="primary" id="aiUse">Utiliser la réponse</button></div>
+      </div>
+      <div class="error" id="aiError" role="alert"></div>
+    </div>
+
+    <div id="aiResult" hidden>
+      <label for="aTitle">Titre de la fiche</label>
+      <input id="aTitle" maxlength="150">
+      <div id="aFicheBox">
+        <label for="aFiche">Fiche <small>(tu peux la corriger)</small></label>
+        <textarea id="aFiche" rows="12" maxlength="9000"></textarea>
+        <button type="button" class="primary full" id="aiSaveFiche">Enregistrer la fiche (PDF)</button>
+      </div>
+      <div id="aCardsBox">
+        <h4 class="sect">Cartes <small id="aCardsCount"></small></h4>
+        <div id="aCards"></div>
+        <button type="button" class="primary full" id="aiSaveCards">Enregistrer les cartes cochées</button>
+      </div>
+      <div class="error" id="aiError2" role="alert"></div>
+    </div>
+    <div class="dlg-btns spread">
+      <button type="button" id="aiBack" hidden>← Retour</button>
+      <button type="button" id="aiClose">Fermer</button>
+    </div>
+  </dialog>
+
+  <!-- Connexion à une IA -->
+  <dialog id="aiConnDialog">
+    <h3>Connexion IA</h3>
+    <p class="muted small-note">Entre <strong>ta propre clé</strong> : elle reste <strong>sur cet appareil</strong> et n'est envoyée qu'à l'IA que tu choisis, jamais à Révise apps. L'appel est facturé par ton fournisseur, selon ton compte chez lui (Gemini propose une offre gratuite).</p>
+    <label for="cProvider">IA</label>
+    <select id="cProvider">
+      <option value="gemini">Gemini (Google), offre gratuite</option>
+      <option value="anthropic">Claude (Anthropic)</option>
+      <option value="openai">ChatGPT (OpenAI)</option>
+      <option value="compatible">Autre IA (compatible OpenAI)</option>
+    </select>
+    <label for="cKey">Clé d'API</label>
+    <input id="cKey" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Colle ta clé ici">
+    <label for="cModel">Modèle <small>(laisse vide pour le choix conseillé)</small></label>
+    <input id="cModel" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <details class="adv"><summary>Avancé</summary>
+      <label for="cBase">Adresse de l'IA <small>(vide = adresse officielle)</small></label>
+      <input id="cBase" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://…">
+    </details>
+    <label class="chk"><input type="checkbox" id="cRemember" checked> Garder ma clé sur cet appareil</label>
+    <p class="muted small-note" id="cHelp"></p>
+    <div class="error" id="cError" role="alert"></div>
+    <div class="info" id="cInfo" role="status"></div>
+    <div class="dlg-btns spread">
+      <button type="button" class="danger" id="cClear">Effacer ma clé</button>
+      <span class="inline-btns"><button type="button" id="cTest">Tester</button><button type="button" class="primary" id="cSave">Enregistrer</button></span>
+    </div>
+    <div class="dlg-btns"><button type="button" id="cClose">Fermer</button></div>
   </dialog>
 
   <script type="module" src="/app.js"></script>

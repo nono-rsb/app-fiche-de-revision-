@@ -9,6 +9,9 @@ En ligne : https://revisapp-bcc73.web.app (s'ajoute à l'écran d'accueil de l'i
 - Fiches classées classe › matière › cours : dépôt d'un PDF ou de plusieurs photos réunies en un seul PDF
   (photos réduites, 5 Mo max par fiche), miniatures, favoris, modification
 - Partage par lien d'une fiche ou d'un dossier, avec QR code et partage natif de l'iPhone
+- **Créer avec l'IA** : fiche (PDF) et cartes générées à partir de ton cours (texte et photos), à relire avant
+  d'enregistrer. Deux modes : *connexion directe* avec ta propre clé d'API (Claude, ChatGPT, Gemini ou IA compatible
+  OpenAI ; la clé reste sur l'appareil, jamais dans la base) ou *copier / coller* avec n'importe quelle IA, sans clé
 - Cartes de révision avec répétition espacée (boîtes de Leitner), en mode cartes ou QCM
 - Lecture hors connexion (site, liste des fiches, fiches déjà ouvertes)
 - Interface « Liquid Glass » façon iOS 26, clair / sombre automatique
@@ -48,6 +51,8 @@ npx firebase deploy
 Depuis `localhost`, le site parle aux émulateurs Firebase (jamais aux vraies données) :
 `cd firebase && npx firebase emulators:start --only auth,firestore,hosting`.
 Test des règles de sécurité (Java requis) : `cd firebase && npm run test:rules`.
+Les appels aux IA se font directement depuis le navigateur (`public/ai.js`) : Claude, ChatGPT et Gemini acceptent ces
+appels avec une clé personnelle ; une autre IA doit autoriser les requêtes depuis un navigateur (CORS).
 
 ## Licence
 

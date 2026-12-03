@@ -1,9 +1,9 @@
 // Service worker : l'appli s'ouvre aussi sans réseau.
 // Réseau d'abord (toujours la dernière version en ligne), cache en secours hors connexion.
-const CACHE = 'revise-v3';
+const CACHE = 'revise-v4';
 const SHELL = [
   '/', '/style.css', '/app.js', '/library.js', '/review.js', '/sharing.js', '/files.js', '/pdf.js',
-  '/util.js', '/state.js', '/firebase.js', '/firebase-config.js', '/vendor/firebase.js',
+  '/util.js', '/state.js', '/ai.js', '/render.js', '/assistant.js', '/firebase.js', '/firebase-config.js', '/vendor/firebase.js',
   '/logo.svg', '/icon-192.png', '/manifest.webmanifest',
 ];
 
